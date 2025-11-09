@@ -1,0 +1,72 @@
+import React, { useState, useRef } from 'react';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import Video from 'react-native-video';
+import Icon from 'react-native-vector-icons/Ionicons';
+
+const { width, height } = Dimensions.get('window');
+
+// Sample video data (replace with real URLs or local files)
+const videos = [
+  { id: '1', uri: 'https://www.sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4', title: 'Funny Cat Video' },
+  { id: '2', uri: 'https://www.sample-videos.com/zip/10/mp4/SampleVideo_1280x720_2mb.mp4', title: 'Dance Challenge' },
+  // Add more videos here
+];
+
+const VideoItem = ({ item }) => {
+  const [paused, setPaused] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const videoRef = useRef(null);
+
+  return (
+    <View style={styles.videoContainer}>
+      <Video
+        ref={videoRef}
+        source={{ uri: item.uri }}
+        style={styles.video}
+        paused={paused}
+        repeat={true}
+        resizeMode="cover"
+      />
+      <TouchableOpacity style={styles.overlay} onPress={() => setPaused(!paused)}>
+        <Text style={styles.title}>{item.title}</Text>
+        {paused && <Icon name="play" size={50} color="white" />}
+      </TouchableOpacity>
+      <View style={styles.controls}>
+        <TouchableOpacity onPress={() => setLiked(!liked)}>
+          <Icon name={liked ? "heart" : "heart-outline"} size={30} color={liked ? "red" : "white"} />
+        </TouchableOpacity>
+        <TouchableOpacity>
+          <Icon name="chatbubble-outline" size={30} color="white" />
+        </TouchableOpacity>
+        <TouchableOpacity>
+          <Icon name="share-outline" size={30} color="white" />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+const App = () => {
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={videos}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <VideoItem item={item} />}
+        pagingEnabled
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: 'black' },
+  videoContainer: { width, height },
+  video: { width, height },
+  overlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center' },
+  title: { color: 'white', fontSize: 20, fontWeight: 'bold', textAlign: 'center' },
+  controls: { position: 'absolute', right: 10, bottom: 100, alignItems: 'center' },
+});
+
+export default App;
